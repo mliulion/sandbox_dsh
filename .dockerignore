@@ -1,0 +1,7 @@
+.git
+.env
+runtime/
+workspace/
+*.log
+.DS_Store
+README.md

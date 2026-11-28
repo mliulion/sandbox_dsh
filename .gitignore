@@ -1,0 +1,11 @@
+# Configuración de ambiente generada localmente
+.env
+
+# Estado de ejecución y datos del workspace (no versionables)
+runtime/
+workspace/*
+!workspace/.gitkeep
+
+# Salidas temporales
+*.log
+.DS_Store

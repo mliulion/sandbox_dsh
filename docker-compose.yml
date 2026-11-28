@@ -1,0 +1,27 @@
+name: sandbox-dsh
+
+services:
+  dsh:
+    build:
+      context: .
+      args:
+        DSH_VERSION: ${DSH_VERSION:-0.2.2-rc.5}
+        USER_UID: ${DSH_UID:-1000}
+        USER_GID: ${DSH_GID:-1000}
+    image: sandbox-dsh:${DSH_VERSION:-0.2.2-rc.5}
+    container_name: ${CONTAINER_NAME:-sandbox-dsh}
+    user: "${DSH_UID:-1000}:${DSH_GID:-1000}"
+    environment:
+      HOME: /data/dsh
+      DSH_HOME: /data/dsh
+      HOST_PORT: ${HOST_PORT:-3080}
+      TZ: ${TZ:-UTC}
+      PLAYWRIGHT_BROWSERS_PATH: /opt/ms-playwright
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-3080}:3080"
+    volumes:
+      - ${DSH_DATA_DIR:-./runtime/dsh-data}:/data/dsh
+      - ${WORKSPACE_DIR:-./workspace}:/workspace
+    working_dir: /workspace
+    init: true
+    restart: unless-stopped
