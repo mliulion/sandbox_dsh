@@ -1,7 +1,7 @@
 ---
 status: vigente
 authority: canonical
-last_reviewed: "20261128_014447"
+last_reviewed: "20261128_021444"
 verified_against: "0.2.2-rc.5"
 applies_to: ["Makefile", "Dockerfile", "docker-compose.yml", "scripts/", "config/", ".env.example", "workspace/"]
 source_of_truth: "N/A"
@@ -29,8 +29,9 @@ make up
 
 1. Genera `.env` desde `.env.example` si no existe.
 2. Pide la clave API de DeepSeek (o la toma de `DEEPSEEK_API_KEY` si está exportada) y la
-   escribe en `runtime/dsh-data/.credentials.yaml` con permisos `0600`. Si el archivo ya
-   existe, lo conserva.
+   escribe en `runtime/dsh-data/.credentials.yaml` con permisos `0600`. Si se deja vacía,
+   **no crea el archivo**: DSH rechaza una referencia vacía, pero arranca igualmente y la
+   clave se puede introducir después en la UI. Si el archivo ya existe, lo conserva.
 3. Crea `runtime/dsh-data/storages/workspace.json` con un único workspace apuntando a
    `/workspace`, de modo que la UI lo selecciona al abrir.
 4. Crea los directorios montados y construye la imagen Docker.
@@ -46,6 +47,14 @@ Al abrir la interfaz ya no aparece el onboarding de credencial ni el selector de
 workspace: se entra directamente al workspace montado. Para cambiar la clave API, borrar
 `runtime/dsh-data/.credentials.yaml` y volver a ejecutar `make setup`, o editarla en
 **Settings → Models**.
+
+`make untracked` lista todos los archivos no versionados por Git, incluidos los
+ignorados (`.env`, `runtime/`). No muestra el contenido de esos archivos.
+
+`make rm-untracked` muestra esa misma lista, pide confirmación (`y`/`sí`) y solo entonces
+borra los archivos. Si se responde otra cosa o la entrada no es interactiva, cancela sin
+borrar nada. Útil para repetir el flujo desde cero: `make down`, `make rm-untracked`,
+`make setup`, `make up`.
 
 ## Configuración previa
 

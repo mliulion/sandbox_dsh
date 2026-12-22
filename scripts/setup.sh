@@ -54,20 +54,21 @@ else
     fi
 
     if [ -z "$api_key" ]; then
+        # DSH rechaza una referencia vacía: es mejor no crear el archivo.
         printf '%s\n' 'Aviso: sin clave API; se podrá introducir más tarde en Settings → Models.' >&2
-    fi
-
-    umask 077
-    cat > "$credentials" <<EOF
+    else
+        umask 077
+        cat > "$credentials" <<EOF
 version: 1
 
 refs:
-  DEEPSEEK_API_KEY: ${api_key}
+  DEEPSEEK_API_KEY: '${api_key}'
 
 records: {}
 EOF
-    chmod 600 "$credentials"
-    printf 'Creada credencial de DeepSeek: %s\n' "$credentials"
+        chmod 600 "$credentials"
+        printf 'Creada credencial de DeepSeek: %s\n' "$credentials"
+    fi
 fi
 
 generate_uuid() {
