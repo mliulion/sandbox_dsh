@@ -32,13 +32,30 @@ ensure_env() {
 ensure_env DSH_UID "$host_uid"
 ensure_env DSH_GID "$host_gid"
 
+# El contenedor necesita el GID del grupo que puede escribir en el socket de Docker.
+docker_socket=/var/run/docker.sock
+if [ -S "$docker_socket" ]; then
+    docker_gid=$(stat -c '%g' "$docker_socket" 2>/dev/null || printf '995')
+else
+    docker_gid=995
+fi
+# DOCKER_GID depende del daemon/host (p. ej. 995 u 984): se refresca siempre.
+if grep -q '^DOCKER_GID=' .env; then
+    sed -i "s/^DOCKER_GID=.*/DOCKER_GID=${docker_gid}/" .env
+else
+    printf 'DOCKER_GID=%s\n' "$docker_gid" >> .env
+fi
+ensure_env SSH_KEYS_DIR ./ssh_keys
+
 # shellcheck disable=SC1091
 . ./.env
 
 data_dir="${DSH_DATA_DIR:-./runtime/dsh-data}"
 workspace_dir="${WORKSPACE_DIR:-./workspace}"
+ssh_keys_dir="${SSH_KEYS_DIR:-./ssh_keys}"
 
-mkdir -p "$data_dir" "$workspace_dir" "$data_dir/storages"
+mkdir -p "$data_dir" "$workspace_dir" "$ssh_keys_dir" "$data_dir/storages"
+chmod 700 "$ssh_keys_dir"
 
 credentials="$data_dir/.credentials.yaml"
 if [ -f "$credentials" ]; then
@@ -115,5 +132,7 @@ fi
 
 printf 'Directorio de datos DSH: %s\n' "$data_dir"
 printf 'Directorio workspace:     %s\n' "$workspace_dir"
+printf 'Directorio Deploy Keys:   %s\n' "$ssh_keys_dir"
+printf 'GID del socket Docker:    %s\n' "$DOCKER_GID"
 printf 'Usuario del contenedor:   %s:%s\n' "$DSH_UID" "$DSH_GID"
 printf '%s\n' 'Setup completado. Ejecuta: make up'

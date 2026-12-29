@@ -6,6 +6,10 @@ runtime/
 workspace/*
 !workspace/.gitkeep
 
+# Deploy Keys SSH (no versionables)
+ssh_keys/*
+!ssh_keys/.gitkeep
+
 # Salidas temporales
 *.log
 .DS_Store
